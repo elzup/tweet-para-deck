@@ -1,6 +1,6 @@
 # Tweet Para Deck
 
-Twitter の画像付き最新ツイートをグリッド表示する Tauri + React 最小実装。
+X(Twitter) の公式埋め込みウィジェットを使って、指定アカウントのタイムラインをグリッド表示する Tauri + React 最小実装（API 不使用）。
 
 ## 必要環境
 
@@ -22,7 +22,7 @@ pnpm i
   # http://localhost:5173 を開く
   ```
 
-  - 注意: ブラウザ環境では Twitter API への直接アクセスが CORS でブロックされる場合があります。
+  - 埋め込みスクリプト（`https://platform.twitter.com/widgets.js`）を読み込みます。
 
 - デスクトップ（Tauri 開発）
   ```sh
@@ -31,9 +31,8 @@ pnpm i
 
 ## 初期設定（アプリ内）
 
-1. 画面上部の設定で Bearer Token を入力
-2. 表示したいユーザー名をカンマ区切りで入力（例: `twitterdev, nasa`）
-3. Save を押す（設定は `localStorage` に保存されます）
+1. 表示したいユーザー名をカンマ区切りで入力（例: `twitterdev, nasa`）
+2. Save を押す（設定は `localStorage` に保存されます）
 
 ## ビルド
 
@@ -47,20 +46,22 @@ pnpm i
     pnpm tauri build
     ```
 
-## 仕様メモ（最低限）
+## 仕様メモ（Embed 方針）
 
-- 各アカウントの最新ツイートから画像付きのみ表示、各 2 件に絞り込み
-- 10 分ごとに自動更新
-- 設定は `localStorage` に永続化
+- 公式ウィジェット（`widgets.js`）でプロフィールタイムラインを埋め込み
+- グリッドに各アカウントのタイムラインカードを配置
+- 1 カードあたり最新 ~3 件が見えるように `tweetLimit` と高さで調整
+- 10 分ごとにタイムラインを再生成して最新化
+- 設定は `localStorage` に永続化（`usernames` のみ）
 
 ## ディレクトリ案内
 
-- `src/App.tsx` … 画面・自動更新
-- `src/components/Settings.tsx` … 設定フォーム
-- `src/components/TweetCard.tsx` … ツイート表示
-- `src/lib/twitter.ts` … Twitter API クライアント（最小）
+- `src/App.tsx` … 画面・自動更新（埋め込みモード）
+- `src/components/Settings.tsx` … 設定フォーム（ユーザー名のみ）
+- `src/components/EmbeddedTimeline.tsx` … 公式タイムライン埋め込み
 - `src-tauri/` … Tauri 設定/エントリ
 
 ## 補足
 
-- CORS 回避が必要な場合は、Tauri の `@tauri-apps/api/http` 利用へ差し替えを検討してください（現状はブラウザの `fetch` を使用）。
+- 埋め込み iframe 内はクロスオリジンのため、内部 CSS の微調整（画像拡大など）は基本的に不可です。画像を大きく見せたい場合は、カード幅を広めに取るなど UI 側で調整してください。
+- 429(Too Many Requests) が発生する場合は、アカウント数を減らすか、描画を間引いてください。本実装では各カードの読み込みを 600ms ごとに遅延しています（`EmbeddedTimeline.loadDelayMs`）。

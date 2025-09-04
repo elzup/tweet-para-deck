@@ -1,0 +1,39 @@
+name: Tweet Para Deck (Embed)
+overview: |
+  X(Twitter) API を使わず、公式の埋め込みタイムライン/ツイート機能を利用して
+  指定アカウントの最新ツイートをグリッド表示するデスクトップ(およびWeb)アプリ。
+
+requirements:
+  account_settings:
+    - 入力: 表示対象のアカウント(スクリーンネーム)のリスト
+    - 保存: アプリ内で Bearer Token を扱わない前提のため不要
+    - 永続化: `localStorage` に `usernames` を保存
+
+  main_view:
+    - 表示: アカウントごとの埋め込みタイムラインをカードとして並べる(グリッド)
+    - 件数: 1カードあたり最新 ~3 件が見えるよう高さを調整(公式 `tweetLimit` も併用)
+    - 自動更新: 約10分ごとにタイムラインを再生成して最新化
+    - スタイリング: 画像が大きく見えるようカード幅を広めに確保
+
+  embed:
+    source: https://platform.twitter.com/widgets.js
+    types:
+      - profile_timeline: { sourceType: 'profile', screenName }
+    options:
+      - tweetLimit: 1..5 (公式仕様上の上限は変更されうる)
+      - chrome: 'noheader nofooter transparent'
+      - theme: 'light' | 'dark'
+      - width/height: container サイズに追従、height で見かけ上の件数を調整
+    notes:
+      - iframe 内はクロスオリジンのため CSS で画像サイズを直接変更できない
+      - 画像を大きく見せるため、カード幅を十分に確保する(UI側のレイアウトで対応)
+
+tech_stack:
+  - Tauri
+  - React + TypeScript + Vite
+  - Tailwind CSS
+
+non_goals:
+  - X(Twitter) API の利用
+  - 埋め込み内の CSS 直接改変
+

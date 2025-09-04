@@ -75,7 +75,7 @@ async function getUserTweets(
     })
   }
 
-  const user = (data.includes?.users || []).find((u) => true)
+  const user = (data.includes?.users || []).find(() => true)
   const username = user?.username || ''
   const name = user?.name
 
